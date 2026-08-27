@@ -37,10 +37,10 @@ export function getProviderStatusText(
   connected: boolean,
   usedPercent: number | null,
 ): string {
-  if (loading) return 'Syncing';
-  if (!connected) return 'Offline';
-  if (usedPercent == null) return 'Ready';
-  return `${Math.round(usedPercent)}% used`;
+  if (loading) return '同步中';
+  if (!connected) return '离线';
+  if (usedPercent == null) return '就绪';
+  return `已用 ${Math.round(usedPercent)}%`;
 }
 
 export function buildProviderSummaries(
@@ -86,7 +86,7 @@ function quotaWindow(
     providerLabel: SERVICE_META[provider].label,
     label,
     usedPercent: usage.percentage,
-    resetLabel: usage.resetTime ? formatResetTime(usage.resetTime, { expiredLabel: 'soon' }) : undefined,
+    resetLabel: usage.resetTime ? formatResetTime(usage.resetTime, { expiredLabel: '即将重置' }) : undefined,
     resetAtMs,
   };
 }
@@ -94,25 +94,25 @@ function quotaWindow(
 export function buildClaudeQuotaWindows(quota: QuotaData | null): QuotaWindowSummary[] {
   if (!quota) return [];
   return [
-    quotaWindow('claude', '5-hour usage', quota.session),
-    quotaWindow('claude', '7-day usage', quota.weeklyTotal),
-    quotaWindow('claude', 'Opus 7-day', quota.weeklyOpus),
-    quotaWindow('claude', 'Sonnet 7-day', quota.weeklySonnet),
-    quotaWindow('claude', 'Design 7-day', quota.weeklyDesign),
-    quotaWindow('claude', 'Fable 5 7-day', quota.weeklyFable5),
+    quotaWindow('claude', '5 小时用量', quota.session),
+    quotaWindow('claude', '7 天用量', quota.weeklyTotal),
+    quotaWindow('claude', 'Opus 7 天', quota.weeklyOpus),
+    quotaWindow('claude', 'Sonnet 7 天', quota.weeklySonnet),
+    quotaWindow('claude', 'Design 7 天', quota.weeklyDesign),
+    quotaWindow('claude', 'Fable 5 7 天', quota.weeklyFable5),
   ].filter((item): item is QuotaWindowSummary => item !== null);
 }
 
 function codexWindowLabel(minutes?: number): string {
-  if (!minutes) return 'Usage limit';
+  if (!minutes) return '用量限制';
   if (minutes >= 1440) {
     const days = Math.round(minutes / 1440);
-    return days === 7 ? 'Weekly' : `${days}d`;
+    return days === 7 ? '每周' : `${days} 天`;
   }
   if (minutes >= 60) {
-    return `${Math.round(minutes / 60)}h`;
+    return `${Math.round(minutes / 60)} 小时`;
   }
-  return `${minutes}m`;
+  return `${minutes} 分钟`;
 }
 
 export function buildCodexQuotaWindows(rateLimits: CodexRateLimits | null): QuotaWindowSummary[] {
@@ -124,7 +124,7 @@ export function buildCodexQuotaWindows(rateLimits: CodexRateLimits | null): Quot
       providerLabel: SERVICE_META.codex.label,
       label: codexWindowLabel(window.windowMinutes),
       usedPercent: window.usedPercent,
-      resetLabel: window.resetsAt ? formatResetTime(window.resetsAt, { expiredLabel: 'soon' }) : undefined,
+      resetLabel: window.resetsAt ? formatResetTime(window.resetsAt, { expiredLabel: '即将重置' }) : undefined,
       resetAtMs: resetAtMsFromValue(window.resetsAt),
     }));
 }
@@ -134,9 +134,9 @@ export function buildCursorQuotaWindows(cursorData: CursorData | null): QuotaWin
   return [{
     provider: 'cursor',
     providerLabel: SERVICE_META.cursor.label,
-    label: 'Fast requests',
+    label: '快速请求',
     usedPercent: cursorData.percentage,
-    resetLabel: cursorData.resetAt ? formatResetTime(cursorData.resetAt, { expiredLabel: 'soon' }) : undefined,
+    resetLabel: cursorData.resetAt ? formatResetTime(cursorData.resetAt, { expiredLabel: '即将重置' }) : undefined,
     resetAtMs: resetAtMsFromValue(cursorData.resetAt),
   }];
 }

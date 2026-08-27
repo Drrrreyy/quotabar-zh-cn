@@ -6,13 +6,13 @@ interface Theme {
 }
 
 const themes: Theme[] = [
-  { id: 'light', name: 'Light' },
-  { id: 'dark', name: 'Dark' },
+  { id: 'light', name: '浅色' },
+  { id: 'dark', name: '深色' },
   { id: 'claude', name: 'Claude' },
-  { id: 'claude-dark', name: 'Claude Dark' },
-  { id: 'minimal', name: 'Minimal' },
-  { id: 'minimal-dark', name: 'Minimal Dark' },
-  { id: 'ocean', name: 'Ocean' },
+  { id: 'claude-dark', name: 'Claude 深色' },
+  { id: 'minimal', name: '简约' },
+  { id: 'minimal-dark', name: '简约深色' },
+  { id: 'ocean', name: '海洋' },
 ];
 
 interface ThemeSelectorProps {
@@ -30,7 +30,7 @@ export default function ThemeSelector({ currentTheme, onThemeChange }: ThemeSele
           data-theme={theme.id}
           onClick={() => onThemeChange(theme.id)}
           title={theme.name}
-          aria-label={`Switch to ${theme.name} theme`}
+          aria-label={`切换到${theme.name}主题`}
         />
       ))}
     </div>

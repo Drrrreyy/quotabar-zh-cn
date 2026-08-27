@@ -49,26 +49,26 @@ export function useServiceEvents(
       if (before.connected !== after.connected) {
         logEvent(
           after.connected ? 'info' : 'warning',
-          `${label} ${after.connected ? 'connected' : 'disconnected'}`,
+          `${label} ${after.connected ? '已连接' : '已断开连接'}`,
         );
       }
 
       if (before.used != null && after.used != null) {
         if (before.used < 95 && after.used >= 95) {
-          logEvent('critical', `${label} usage crossed 95%`);
+          logEvent('critical', `${label} 用量已超过 95%`);
           if (notifSettings.q95) {
             void notify(
               'QuotaBar',
-              `${label} usage crossed 95%`,
+              `${label} 用量已超过 95%`,
               createNotificationFailureOptions(logEvent),
             );
           }
         } else if (before.used < 80 && after.used >= 80) {
-          logEvent('warning', `${label} usage crossed 80%`);
+          logEvent('warning', `${label} 用量已超过 80%`);
           if (notifSettings.q80) {
             void notify(
               'QuotaBar',
-              `${label} usage crossed 80%`,
+              `${label} 用量已超过 80%`,
               createNotificationFailureOptions(logEvent),
             );
           }

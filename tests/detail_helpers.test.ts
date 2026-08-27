@@ -7,16 +7,16 @@ describe('detail helpers', () => {
     expect(getHighUsageTip([{
       provider: 'codex',
       providerLabel: 'Codex',
-      label: 'Weekly limit',
+      label: '每周限制',
       usedPercent: 79,
     }])).toBeNull();
   });
 
   test('uses the highest real usage window for smart tips', () => {
     expect(getHighUsageTip([
-      { provider: 'claude', providerLabel: 'Claude', label: 'Session', usedPercent: 82 },
-      { provider: 'codex', providerLabel: 'Codex', label: 'Weekly limit', usedPercent: 91 },
-    ])).toBe('Codex Weekly limit is at 91%.');
+      { provider: 'claude', providerLabel: 'Claude', label: '当前会话', usedPercent: 82 },
+      { provider: 'codex', providerLabel: 'Codex', label: '每周限制', usedPercent: 91 },
+    ])).toBe('Codex 的每周限制已使用 91%。');
   });
 
   test('filters and sorts available reset credits only', () => {

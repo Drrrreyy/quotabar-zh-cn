@@ -5,8 +5,8 @@ import App from "./App";
 type FatalErrorSource = 'window' | 'promise' | 'react';
 
 const FATAL_ERROR_MESSAGE =
-  'Quotabar encountered an unexpected interface error. Restart the app.';
-const FATAL_SURFACE_ERROR_MESSAGE = 'Failed to display fatal frontend error.';
+  'QuotaBar 遇到意外的界面错误，请重新启动应用。';
+const FATAL_SURFACE_ERROR_MESSAGE = '无法显示前端致命错误。';
 const FATAL_SURFACE_ID = 'quotabar-fatal-error';
 const FATAL_SURFACE_STYLE =
   'position:fixed;inset:0;z-index:99999;background:#fff;color:#c00;font-size:11px;white-space:pre-wrap;padding:8px;margin:0;overflow:auto;';

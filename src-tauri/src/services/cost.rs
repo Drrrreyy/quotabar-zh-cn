@@ -375,17 +375,17 @@ fn cost_range_specs() -> [CostRangeSpec; 3] {
     [
         CostRangeSpec {
             key: "today",
-            label: "Today",
+            label: "今天",
             range: UsageRange::Today,
         },
         CostRangeSpec {
             key: "week",
-            label: "This Week",
+            label: "本周",
             range: UsageRange::ThisWeek,
         },
         CostRangeSpec {
             key: "month",
-            label: "This Month",
+            label: "本月",
             range: UsageRange::ThisMonth,
         },
     ]
@@ -589,7 +589,7 @@ mod tests {
         let labels: Vec<_> = ranges.iter().map(|range| range.label.as_str()).collect();
 
         assert_eq!(keys, ["today", "week", "month"]);
-        assert_eq!(labels, ["Today", "This Week", "This Month"]);
+        assert_eq!(labels, ["今天", "本周", "本月"]);
         assert_eq!(ranges[0].valid_entries, 1);
         assert_eq!(ranges[1].valid_entries, 2);
         assert_eq!(ranges[2].valid_entries, 3);

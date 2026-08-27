@@ -335,11 +335,10 @@ describe('Codex weekly pace', () => {
       },
     });
 
-    expect(rendered_text(renderer)).toContain('Likely to exhaust');
-    expect(rendered_text(renderer)).toContain('projected');
+    expect(rendered_text(renderer)).toContain('可能提前用尽');
+    expect(rendered_text(renderer)).toContain('预计重置时为');
     expect(rendered_text(renderer)).toContain('112');
-    expect(rendered_text(renderer)).toContain('% at reset');
-    expect(rendered_text(renderer)).toContain('Estimated depletion');
+    expect(rendered_text(renderer)).toContain('预计用尽时间');
     await unmount(renderer);
   });
 
@@ -347,7 +346,7 @@ describe('Codex weekly pace', () => {
     const renderer = await render_codex({ error: 'Start a Codex CLI session to refresh rate-limit data.' });
 
     expect(rendered_text(renderer)).toContain('40%');
-    expect(rendered_text(renderer)).toContain('Local pace unavailable');
+    expect(rendered_text(renderer)).toContain('本地使用速度不可用');
     expect(rendered_text(renderer)).toContain('Start a Codex CLI session');
     await unmount(renderer);
   });
@@ -356,7 +355,7 @@ describe('Codex weekly pace', () => {
     const renderer = await render_codex(new Error('weekly IPC failed'));
 
     expect(rendered_text(renderer)).toContain('40%');
-    expect(rendered_text(renderer)).toContain('Local pace unavailable');
+    expect(rendered_text(renderer)).toContain('本地使用速度不可用');
     expect(rendered_text(renderer)).toContain('weekly IPC failed');
     await unmount(renderer);
   });
@@ -375,8 +374,8 @@ describe('Codex weekly pace', () => {
     }, { usedPercent: 40 });
 
     expect(rendered_text(renderer)).toContain('40%');
-    expect(rendered_text(renderer)).toContain('official weekly window length is unavailable');
-    expect(rendered_text(renderer)).not.toContain('projected');
+    expect(rendered_text(renderer)).toContain('官方每周窗口长度不可用');
+    expect(rendered_text(renderer)).not.toContain('预计重置时为');
     await unmount(renderer);
   });
 
@@ -393,8 +392,8 @@ describe('Codex weekly pace', () => {
       },
     }, { usedPercent: 40, windowMinutes: 10_080 });
 
-    expect(rendered_text(renderer)).toContain('official weekly reset time is unavailable');
-    expect(rendered_text(renderer)).not.toContain('projected');
+    expect(rendered_text(renderer)).toContain('官方每周重置时间不可用');
+    expect(rendered_text(renderer)).not.toContain('预计重置时为');
     await unmount(renderer);
   });
 
@@ -415,9 +414,8 @@ describe('Codex weekly pace', () => {
       resetsAt: 1_787_961_600,
     });
 
-    expect(rendered_text(renderer)).toContain('Local pace');
+    expect(rendered_text(renderer)).toContain('本地速度');
     expect(rendered_text(renderer)).toContain('75');
-    expect(rendered_text(renderer)).toContain('% at reset');
     await unmount(renderer);
   });
 
@@ -435,8 +433,8 @@ describe('Codex weekly pace', () => {
     });
 
     expect(rendered_text(renderer)).toContain('40%');
-    expect(rendered_text(renderer)).toContain('does not match the current official reset');
-    expect(rendered_text(renderer)).not.toContain('projected');
+    expect(rendered_text(renderer)).toContain('与当前官方重置时间不匹配');
+    expect(rendered_text(renderer)).not.toContain('预计重置时为');
     await unmount(renderer);
   });
 
@@ -453,8 +451,8 @@ describe('Codex weekly pace', () => {
       },
     });
 
-    expect(rendered_text(renderer)).toContain('older than 30 minutes');
-    expect(rendered_text(renderer)).not.toContain('projected');
+    expect(rendered_text(renderer)).toContain('已超过 30 分钟');
+    expect(rendered_text(renderer)).not.toContain('预计重置时为');
     await unmount(renderer);
   });
 
@@ -471,8 +469,8 @@ describe('Codex weekly pace', () => {
       },
     });
 
-    expect(rendered_text(renderer)).toContain('does not match the current official usage');
-    expect(rendered_text(renderer)).not.toContain('projected');
+    expect(rendered_text(renderer)).toContain('与当前官方用量不匹配');
+    expect(rendered_text(renderer)).not.toContain('预计重置时为');
     await unmount(renderer);
   });
 });
@@ -506,7 +504,7 @@ async function start_claude_race() {
     renderer = create(createElement(App));
     await Promise.resolve();
   });
-  const refresh = renderer.root.findByProps({ 'aria-label': 'Refresh current provider' });
+  const refresh = renderer.root.findByProps({ 'aria-label': '刷新当前服务' });
   await act(async () => refresh.props.onClick());
   return { new_request, old_request, renderer };
 }
@@ -542,7 +540,7 @@ describe('Claude latest request wins', () => {
   it('does not let stale finally finish current loading', async () => {
     const race = await start_claude_race();
     await settle(() => race.old_request.resolve(quota(90)));
-    expect(rendered_text(race.renderer)).toContain('Loading Claude quota');
+    expect(rendered_text(race.renderer)).toContain('正在加载 Claude 配额');
     await settle(() => race.new_request.resolve(quota(20)));
     expect(rendered_text(race.renderer)).toContain('20%');
     await unmount(race.renderer);
@@ -572,7 +570,7 @@ function cost_overview(marker: number): CostOverview {
     cached: false,
     ranges: [{
       range: 'today',
-      label: 'Today',
+      label: '今天',
       currency: 'USD',
       cost: marker,
       costUsd: marker,
@@ -631,8 +629,8 @@ describe('Cost lane latest request wins', () => {
       await settle(() => race.requests.overviews[1].resolve(cost_overview(20)));
       if (old_terminal === 'success') await settle(() => race.requests.overviews[0].resolve(cost_overview(90)));
       else await settle(() => race.requests.overviews[0].reject(new Error('old overview failure')));
-      expect(rendered_text(race.renderer)).toContain('$20.00');
-      expect(rendered_text(race.renderer)).not.toContain('$90.00');
+      expect(rendered_text(race.renderer)).toContain('US$20.00');
+      expect(rendered_text(race.renderer)).not.toContain('US$90.00');
       await unmount(race.renderer);
       vi.useRealTimers();
     }
@@ -643,16 +641,16 @@ describe('Cost lane latest request wins', () => {
     await settle(() => race.requests.overviews[1].reject(new Error('new overview failure')));
     await settle(() => race.requests.overviews[0].resolve(cost_overview(90)));
     expect(rendered_text(race.renderer)).toContain('new overview failure');
-    expect(rendered_text(race.renderer)).not.toContain('$90.00');
+    expect(rendered_text(race.renderer)).not.toContain('US$90.00');
     await unmount(race.renderer);
   });
 
   it('does not let overview stale finally finish current loading', async () => {
     const race = await start_cost_race();
     await settle(() => race.requests.overviews[0].resolve(cost_overview(90)));
-    expect(rendered_text(race.renderer)).toContain('Loading cost');
+    expect(rendered_text(race.renderer)).toContain('正在加载费用');
     await settle(() => race.requests.overviews[1].resolve(cost_overview(20)));
-    expect(rendered_text(race.renderer)).toContain('$20.00');
+    expect(rendered_text(race.renderer)).toContain('US$20.00');
     await unmount(race.renderer);
   });
 
@@ -664,8 +662,8 @@ describe('Cost lane latest request wins', () => {
       const console_error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
       if (old_terminal === 'success') await settle(() => race.requests.dailies[0].resolve(cost_daily(9)));
       else await settle(() => race.requests.dailies[0].reject(new Error('old daily failure')));
-      expect(rendered_text(race.renderer)).toContain('Past 7 days · $2.00');
-      expect(rendered_text(race.renderer)).not.toContain('$9.00');
+      expect(rendered_text(race.renderer)).toContain('过去 7 天 · US$2.00');
+      expect(rendered_text(race.renderer)).not.toContain('US$9.00');
       expect(console_error).not.toHaveBeenCalled();
       await unmount(race.renderer);
       vi.useRealTimers();
@@ -680,7 +678,7 @@ describe('Cost lane latest request wins', () => {
     await settle(() => race.requests.dailies[1].reject(new Error('new daily failure')));
     await settle(() => race.requests.dailies[0].resolve(cost_daily(9)));
     expect(console_error).toHaveBeenCalledWith('Failed to load daily cost series:', expect.any(Error));
-    expect(rendered_text(race.renderer)).not.toContain('Past 7 days');
+    expect(rendered_text(race.renderer)).not.toContain('过去 7 天');
     await unmount(race.renderer);
   });
 
@@ -688,8 +686,8 @@ describe('Cost lane latest request wins', () => {
     const race = await start_cost_race();
     await settle(() => race.requests.overviews[1].resolve(cost_overview(20)));
     await settle(() => race.requests.dailies[1].resolve(cost_daily(2)));
-    expect(rendered_text(race.renderer)).toContain('$20.00');
-    expect(rendered_text(race.renderer)).toContain('Past 7 days · $2.00');
+    expect(rendered_text(race.renderer)).toContain('US$20.00');
+    expect(rendered_text(race.renderer)).toContain('过去 7 天 · US$2.00');
     await unmount(race.renderer);
   });
 

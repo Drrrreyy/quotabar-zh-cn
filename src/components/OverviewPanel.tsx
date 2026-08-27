@@ -29,13 +29,13 @@ export default function OverviewPanel({
     <div className="overview-panel">
       <ProviderDetailHeader
         service="claude"
-        status={`${summaries.filter((summary) => summary.connected).length} connected`}
-        plan="All providers"
+        status={`已连接 ${summaries.filter((summary) => summary.connected).length} 项`}
+        plan="全部服务"
         usedPercent={mostConstrained[0]?.usedPercent ?? null}
       />
 
       <div className="section">
-        <div className="section-title">Most constrained</div>
+        <div className="section-title">最紧张的配额</div>
         <div className="quota-group">
           {mostConstrained.length > 0 ? mostConstrained.map((window) => (
             <button
@@ -51,10 +51,10 @@ export default function OverviewPanel({
               <div className="progress-bar">
                 <div className="progress-fill" style={getProgressStyle(window.usedPercent)} />
               </div>
-              {window.resetLabel && <div className="reset-time">Resets in {window.resetLabel}</div>}
+              {window.resetLabel && <div className="reset-time">将在 {window.resetLabel} 后重置</div>}
             </button>
           )) : (
-            <div className="no-data">No provider data</div>
+            <div className="no-data">暂无服务数据</div>
           )}
         </div>
       </div>

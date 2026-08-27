@@ -8,7 +8,7 @@ tokens, cookies, sessions, or account recovery material.
 
 Report security issues privately through GitHub private security advisories:
 
-https://github.com/majiayu000/quotabar/security/advisories/new
+https://github.com/Drrrreyy/quotabar-zh-cn/security/advisories/new
 
 Do not open a public issue for credential exposure, token handling bugs, or a
 report that includes local auth paths or session data. Include what you found,

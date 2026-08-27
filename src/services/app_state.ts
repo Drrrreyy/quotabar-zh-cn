@@ -20,7 +20,7 @@ export const TRAY_CYCLE_INTERVAL_MS = 15 * 1000;
 // Forced resync only repairs a desynced tray runtime; quota data changes at
 // most every AUTO_REFRESH_INTERVAL_MS, so forcing faster than that is waste.
 export const TRAY_FORCE_SYNC_INTERVAL_MS = 60 * 1000;
-export const TRAY_GUARD_MESSAGE = 'At least one tray must remain enabled';
+export const TRAY_GUARD_MESSAGE = '必须至少启用一个菜单栏项目';
 export const VALID_TABS = new Set<string>(['all', ...SERVICES]);
 
 export interface TrayServiceActivatedPayload {

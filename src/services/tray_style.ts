@@ -3,9 +3,9 @@ import { readStorageValue, writeStorageItem } from './storage';
 export type TrayStyle = 'percent' | 'ring' | 'icon';
 
 export const TRAY_STYLE_OPTIONS: Array<{ id: TrayStyle; label: string }> = [
-  { id: 'percent', label: 'Percent' },
-  { id: 'ring', label: 'Ring' },
-  { id: 'icon', label: 'Icon only' },
+  { id: 'percent', label: '百分比' },
+  { id: 'ring', label: '圆环' },
+  { id: 'icon', label: '仅图标' },
 ];
 
 const STYLE_STORAGE_KEY = 'claude-quota-tray-style';

@@ -264,7 +264,7 @@ describe('notification delivery commit', () => {
       message: NOTIFICATION_PERMISSION_DENIED_MESSAGE,
     });
     expect(consoleError).toHaveBeenCalledExactlyOnceWith(
-      'Failed to report notification delivery failure.',
+      '无法报告通知发送失败。',
     );
     expect(JSON.stringify(consoleError.mock.calls)).not.toContain('callback-secret');
   });

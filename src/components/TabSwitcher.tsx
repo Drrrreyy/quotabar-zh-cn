@@ -38,12 +38,12 @@ export default function TabSwitcher({
   summaries,
 }: TabSwitcherProps) {
   return (
-    <div className="provider-grid" style={providerGridStyle} aria-label="Providers">
+    <div className="provider-grid" style={providerGridStyle} aria-label="服务">
       {[
         {
           id: 'all' as const,
-          label: 'Overview',
-          shortLabel: 'All',
+          label: '概览',
+          shortLabel: '全部',
           accent: '#0A84FF',
           connected: summaries.some((summary) => summary.connected),
           usedPercent: summaries.reduce<number | null>((max, summary) => {

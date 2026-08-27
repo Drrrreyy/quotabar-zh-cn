@@ -2,6 +2,7 @@ use crate::domain::models::{QuotaData, UsageInfo};
 use crate::services::http::{is_transient_os_error, shared_http_client};
 use std::fs::OpenOptions;
 use std::io::Write as IoWrite;
+use std::path::PathBuf;
 #[cfg(target_os = "macos")]
 use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -35,15 +36,27 @@ fn last_request_time() -> &'static Mutex<Option<Instant>> {
     LAST_REQUEST_TIME.get_or_init(|| Mutex::new(None))
 }
 
+fn log_directory() -> Option<PathBuf> {
+    #[cfg(target_os = "macos")]
+    {
+        dirs::home_dir().map(|home| home.join("Library/Logs/quotabar-zhcn"))
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        dirs::data_local_dir().map(|base| base.join("QuotaBar ZH").join("Logs"))
+    }
+}
+
 fn log_msg(msg: &str) {
     let timestamp = chrono::Local::now().format("%Y-%m-%d %H:%M:%S%.3f");
     let line = format!("[{timestamp}] {msg}\n");
 
     print!("{line}");
 
-    let log_dir = dirs::home_dir()
-        .unwrap_or_default()
-        .join("Library/Logs/quotabar");
+    let Some(log_dir) = log_directory() else {
+        eprintln!("[log] failed to resolve log directory");
+        return;
+    };
     if let Err(e) = std::fs::create_dir_all(&log_dir) {
         eprintln!("[log] failed to create log dir: {e}");
         return;

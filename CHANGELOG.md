@@ -6,6 +6,14 @@ All notable QuotaBar changes should be summarized here before a release is cut.
 
 - None.
 
+## 0.3.1 (ZH Build 1) - 2026-08-27
+
+- Added a Simplified Chinese interface, tray menu, settings view, notifications, and common backend error messages.
+- Gave the localized build an independent application identifier, cache directory, and log directory so it can coexist with upstream QuotaBar.
+- Added cross-platform Cursor configuration discovery and Windows-appropriate local log paths.
+- Added macOS DMG and Windows x64 MSI/NSIS release targets for the community localization.
+- Preserved the upstream MIT license, history, provider logic, credential boundaries, and quota calculations.
+
 ## 0.3.1 - 2026-08-22
 
 - Added a validated Codex weekly quota pace projection, including projected usage at reset, risk status, and estimated depletion time from the ccstats SDK.

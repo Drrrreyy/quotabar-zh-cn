@@ -17,6 +17,7 @@ import { getAvailableResetCredits, getHighUsageTip } from '../services/detail_he
 import { formatPaceText, formatPlanType, formatResetTime, getProgressStyle } from '../utils/quota_format';
 import { defaultPanelSections, type PanelSectionVisibility } from '../services/panel_sections';
 import { useLatestRequestGeneration } from '../hooks/use_latest_request_generation';
+import { localizeErrorMessage } from '../services/localize_error';
 
 interface CodexPanelProps {
   onConnectionChange?: (connected: boolean) => void;
@@ -31,10 +32,10 @@ interface CodexPanelProps {
 }
 
 function formatSubscriptionDate(dateStr?: string): string {
-  if (!dateStr) return 'Unknown';
+  if (!dateStr) return '未知';
   try {
     const date = new Date(dateStr);
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString('zh-CN', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -49,17 +50,17 @@ function formatCodexPlan(planType?: string): string {
 }
 
 function formatWindowLabel(minutes?: number, kind: 'primary' | 'secondary' = 'primary'): string {
-  if (!minutes) return 'Limit';
+  if (!minutes) return '用量限制';
   if (minutes >= 1440) {
     const days = Math.round(minutes / 1440);
-    if (days === 7) return kind === 'secondary' ? 'Weekly limit' : '7-day window';
-    return `${days}d ${kind === 'secondary' ? 'limit' : 'window'}`;
+    if (days === 7) return kind === 'secondary' ? '每周限制' : '7 天窗口';
+    return `${days} 天${kind === 'secondary' ? '限制' : '窗口'}`;
   }
   if (minutes >= 60) {
     const hours = Math.round(minutes / 60);
-    return `${hours}-hour window`;
+    return `${hours} 小时窗口`;
   }
-  return `${minutes}m`;
+  return `${minutes} 分钟`;
 }
 
 function formatResetAt(value?: number): string {
@@ -68,24 +69,24 @@ function formatResetAt(value?: number): string {
   if (Number.isNaN(date.getTime())) return '';
   const now = new Date();
   const sameDay = date.toDateString() === now.toDateString();
-  const time = date.toLocaleTimeString('en-US', {
+  const time = date.toLocaleTimeString('zh-CN', {
     hour: 'numeric',
     minute: '2-digit',
   });
-  if (sameDay) return `Today, ${time}`;
-  const day = date.toLocaleDateString('en-US', {
+  if (sameDay) return `今天 ${time}`;
+  const day = date.toLocaleDateString('zh-CN', {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
   });
-  return `${day}, ${time}`;
+  return `${day} ${time}`;
 }
 
 function formatGrantDate(value?: string): string {
-  if (!value) return 'Unknown';
+  if (!value) return '未知';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString('zh-CN', {
     month: 'short',
     day: 'numeric',
   });
@@ -94,13 +95,13 @@ function formatGrantDate(value?: string): string {
 function formatWeeklyQuotaStatus(status: CodexWeeklyQuota['status']): string {
   switch (status) {
     case 'on_track':
-      return 'On track';
+      return '进度正常';
     case 'watch':
-      return 'Watch pace';
+      return '注意使用速度';
     case 'likely_exhausted':
-      return 'Likely to exhaust';
+      return '可能提前用尽';
     case 'exhausted':
-      return 'Exhausted';
+      return '已用尽';
   }
 }
 
@@ -108,7 +109,7 @@ function formatProjectionTime(value?: string): string | null {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleString('en-US', {
+  return date.toLocaleString('zh-CN', {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -121,37 +122,37 @@ function validateWeeklyQuotaWindow(
   quota: CodexWeeklyQuota,
   official?: CodexRateLimits['secondary'],
 ): string | null {
-  if (!official) return 'The official weekly quota window is unavailable.';
+  if (!official) return '官方每周配额窗口不可用。';
   if (!Number.isFinite(official.windowMinutes) || (official.windowMinutes ?? 0) <= 0) {
-    return 'The official weekly window length is unavailable.';
+    return '官方每周窗口长度不可用。';
   }
   if (official.windowMinutes !== quota.windowMinutes) {
-    return 'The local pace snapshot does not match the official weekly window.';
+    return '本地使用速度快照与官方每周窗口不匹配。';
   }
   const officialReset = official.resetsAt;
   if (!Number.isFinite(officialReset) || (officialReset ?? 0) <= 0) {
-    return 'The official weekly reset time is unavailable.';
+    return '官方每周重置时间不可用。';
   }
   const localReset = Date.parse(quota.resetsAt) / 1000;
   if (!Number.isFinite(localReset) || localReset <= 0) {
-    return 'The local pace snapshot has an invalid reset time.';
+    return '本地使用速度快照的重置时间无效。';
   }
   if (Math.abs(localReset - (officialReset ?? 0)) > 5 * 60) {
-    return 'The local pace snapshot does not match the current official reset.';
+    return '本地使用速度快照与当前官方重置时间不匹配。';
   }
   const observedAt = Date.parse(quota.observedAt);
   const now = Date.now();
   if (!Number.isFinite(observedAt)) {
-    return 'The local pace snapshot has an invalid observation time.';
+    return '本地使用速度快照的记录时间无效。';
   }
   if (observedAt > now + 5 * 60 * 1000) {
-    return 'The local pace snapshot is dated in the future.';
+    return '本地使用速度快照的时间晚于当前时间。';
   }
   if (now - observedAt > 30 * 60 * 1000) {
-    return 'The local pace snapshot is older than 30 minutes.';
+    return '本地使用速度快照已超过 30 分钟。';
   }
   if (Math.abs(quota.usedPct - official.usedPercent) > 1) {
-    return 'The local pace usage does not match the current official usage.';
+    return '本地使用速度与当前官方用量不匹配。';
   }
   return null;
 }
@@ -244,12 +245,12 @@ export default function CodexPanel({
       const weekly = await backend.getCodexWeeklyQuota();
       if (!weekly_request_generation.isCurrent(generation)) return;
       setWeeklyQuota(weekly.quota ?? null);
-      setWeeklyQuotaError(weekly.error ?? null);
+      setWeeklyQuotaError(weekly.error ? localizeErrorMessage(weekly.error) : null);
     } catch (err) {
       if (!weekly_request_generation.isCurrent(generation)) return;
       setWeeklyQuota(null);
       setWeeklyQuotaError(
-        err instanceof Error ? err.message : 'Failed to load local weekly pace',
+        err instanceof Error ? localizeErrorMessage(err.message) : '无法加载本地每周使用速度',
       );
     }
   }, [weekly_request_generation]);
@@ -274,9 +275,9 @@ export default function CodexPanel({
       setResetCredits(credits);
 
       if (limits.error) {
-        setError(limits.error);
+        setError(localizeErrorMessage(limits.error));
       } else if (info.error) {
-        setError(info.error);
+        setError(localizeErrorMessage(info.error));
       }
 
       // Notify parent about connection status change
@@ -287,7 +288,7 @@ export default function CodexPanel({
       onUsageChange?.(getTrayUsedPercent(limits));
     } catch (err) {
       if (!request_generation.isCurrent(generation)) return;
-      setError(err instanceof Error ? err.message : 'Failed to fetch Codex data');
+      setError(err instanceof Error ? localizeErrorMessage(err.message) : '无法获取 Codex 数据');
       onConnectionChange?.(false);
       onUsageChange?.(null);
       onQuotaWindowsChange?.([]);
@@ -329,7 +330,7 @@ export default function CodexPanel({
   if (loading && !codexData && !rateLimits) {
     return (
       <div className="codex-panel">
-        <div className="loading-state">Loading Codex info...</div>
+        <div className="loading-state">正在加载 Codex 信息...</div>
       </div>
     );
   }
@@ -355,19 +356,19 @@ export default function CodexPanel({
         {displayedWeeklyQuota && (
           <>
             <span className={`quota-pace ${displayedWeeklyQuota.status !== 'on_track' ? 'warning' : ''}`}>
-              Local pace: {formatWeeklyQuotaStatus(displayedWeeklyQuota.status)} · projected{' '}
-              {Math.round(displayedWeeklyQuota.projectedPctAtReset)}% at reset
+              本地速度：{formatWeeklyQuotaStatus(displayedWeeklyQuota.status)} · 预计重置时为{' '}
+              {Math.round(displayedWeeklyQuota.projectedPctAtReset)}%
             </span>
             {depletionTime && (
               <span className="quota-pace warning">
-                Estimated depletion: {depletionTime}
+                预计用尽时间：{depletionTime}
               </span>
             )}
           </>
         )}
         {!displayedWeeklyQuota && displayedWeeklyQuotaError && (
           <span className="quota-pace warning">
-            Local pace unavailable: {displayedWeeklyQuotaError}
+            本地使用速度不可用：{displayedWeeklyQuotaError}
           </span>
         )}
       </>
@@ -387,7 +388,7 @@ export default function CodexPanel({
         <div className="codex-content">
           <ProviderDetailHeader
             service="codex"
-            status={connected ? 'Connected' : 'Offline'}
+            status={connected ? '已连接' : '离线'}
             plan={formatCodexPlan(planType)}
             usedPercent={topWindow?.usedPercent ?? null}
           />
@@ -395,7 +396,7 @@ export default function CodexPanel({
           {/* Rate Limits Section */}
           {hasRateLimits && (
             <div className="section">
-              <div className="section-title">Usage</div>
+              <div className="section-title">用量</div>
 
               <div className="quota-group">
                 {rateLimits?.primary && (
@@ -416,7 +417,7 @@ export default function CodexPanel({
                     </div>
                     {rateLimits.primary.resetsAt && (
                       <div className="reset-time">
-                        <span>Resets in {formatResetTime(rateLimits.primary.resetsAt)}</span>
+                        <span>将在 {formatResetTime(rateLimits.primary.resetsAt)} 后重置</span>
                         <span>{formatResetAt(rateLimits.primary.resetsAt)}</span>
                       </div>
                     )}
@@ -454,7 +455,7 @@ export default function CodexPanel({
                     </div>
                     {rateLimits.secondary.resetsAt && (
                       <div className="reset-time">
-                        <span>Resets in {formatResetTime(rateLimits.secondary.resetsAt)}</span>
+                        <span>将在 {formatResetTime(rateLimits.secondary.resetsAt)} 后重置</span>
                         <span>{formatResetAt(rateLimits.secondary.resetsAt)}</span>
                       </div>
                     )}
@@ -465,10 +466,10 @@ export default function CodexPanel({
                 {rateLimits?.credits?.hasCredits && (
                   <div className="quota-card">
                     <div className="quota-header">
-                      <span className="quota-label">Credits</span>
+                      <span className="quota-label">点数</span>
                       <span className="quota-value">
                         {rateLimits.credits.unlimited
-                          ? 'Unlimited'
+                          ? '无限制'
                           : rateLimits.credits.balance || '0'}
                       </span>
                     </div>
@@ -485,10 +486,10 @@ export default function CodexPanel({
             <div className="bonus-panel">
               <div className="bonus-header">
                 <div className="bonus-title-row">
-                  <span className="bonus-title">Bonus resets</span>
-                  <span className="bonus-badge">Gifted</span>
+                  <span className="bonus-title">额外重置次数</span>
+                  <span className="bonus-badge">赠送</span>
                 </div>
-                <span className="bonus-count">{availableResetCredits.length} available</span>
+                <span className="bonus-count">可用 {availableResetCredits.length} 次</span>
               </div>
               <div className="bonus-grants">
                 {bonusGrantGroups.map((group) => {
@@ -498,17 +499,17 @@ export default function CodexPanel({
                     <span className="bonus-grant-left">
                       <span className="bonus-dot" />
                       <span className="bonus-grant-label">
-                        +{group.count} · granted {formatGrantDate(group.grantedAt)}
+                        +{group.count} · 赠送于 {formatGrantDate(group.grantedAt)}
                       </span>
                     </span>
                     <span className={`bonus-grant-right ${daysLeft != null && daysLeft <= 10 ? 'warning' : ''}`}>
-                      {daysLeft == null ? 'Expires unknown' : `${daysLeft}d left · ${formatGrantDate(group.expiresAt)}`}
+                      {daysLeft == null ? '到期时间未知' : `剩余 ${daysLeft} 天 · ${formatGrantDate(group.expiresAt)}`}
                     </span>
                   </div>
                   );
                 })}
               </div>
-              <div className="bonus-note">Gifted occasionally · no cap · each grant valid 30 days</div>
+              <div className="bonus-note">不定期赠送 · 无上限 · 每次赠送有效期 30 天</div>
             </div>
           )}
 
@@ -517,11 +518,11 @@ export default function CodexPanel({
           {/* Subscription Section (only if no rate limits) */}
           {!hasRateLimits && codexData && (
             <div className="section">
-              <div className="section-title">Subscription</div>
+              <div className="section-title">订阅</div>
               <div className="quota-group">
                 <div className="quota-card">
                   <div className="quota-header">
-                    <span className="quota-label">Plan</span>
+                    <span className="quota-label">套餐</span>
                     <span className="quota-value plan-badge">
                       {formatPlanType(planType)}
                     </span>
@@ -529,7 +530,7 @@ export default function CodexPanel({
                 </div>
                 <div className="quota-card">
                   <div className="quota-header">
-                    <span className="quota-label">Valid Until</span>
+                    <span className="quota-label">有效期至</span>
                     <span className="quota-value">
                       {formatSubscriptionDate(codexData.subscriptionUntil)}
                     </span>
@@ -538,7 +539,7 @@ export default function CodexPanel({
                 {codexData.email && (
                   <div className="quota-card">
                     <div className="quota-header">
-                      <span className="quota-label">Account</span>
+                      <span className="quota-label">账户</span>
                       <span className="quota-value email">{codexData.email}</span>
                     </div>
                   </div>
@@ -556,8 +557,8 @@ export default function CodexPanel({
 
       {!connected && !error && (
         <div className="empty-state">
-          <p>Codex not connected</p>
-          <p className="hint">Run 'codex' in terminal to login</p>
+          <p>Codex 未连接</p>
+          <p className="hint">请在终端运行 'codex' 完成登录</p>
         </div>
       )}
     </div>

@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 
-export function formatPlanType(planType?: string, fallback = 'Unknown'): string {
+export function formatPlanType(planType?: string, fallback = '未知'): string {
   if (!planType) return fallback;
   return planType.charAt(0).toUpperCase() + planType.slice(1);
 }
@@ -15,7 +15,7 @@ export function formatResetTime(
   resetAt?: string | number,
   options: ResetTimeFormatOptions = {},
 ): string {
-  const { emptyLabel = '', expiredLabel = 'now', showZeroHours = false } = options;
+  const { emptyLabel = '', expiredLabel = '现在', showZeroHours = false } = options;
   if (!resetAt) return emptyLabel;
 
   try {
@@ -29,18 +29,18 @@ export function formatResetTime(
 
     const diffMinutes = Math.max(1, Math.floor(diffMs / 60000));
     if (diffMinutes < 60) {
-      return showZeroHours ? `0h ${diffMinutes}m` : `${diffMinutes}m`;
+      return showZeroHours ? `0 小时 ${diffMinutes} 分钟` : `${diffMinutes} 分钟`;
     }
 
     const diffHours = Math.floor(diffMinutes / 60);
     const remainingMinutes = diffMinutes % 60;
     if (diffHours < 24) {
-      return remainingMinutes > 0 ? `${diffHours}h ${remainingMinutes}m` : `${diffHours}h`;
+      return remainingMinutes > 0 ? `${diffHours} 小时 ${remainingMinutes} 分钟` : `${diffHours} 小时`;
     }
 
     const diffDays = Math.floor(diffHours / 24);
     const remainingHours = diffHours % 24;
-    return remainingHours > 0 ? `${diffDays}d ${remainingHours}h` : `${diffDays}d`;
+    return remainingHours > 0 ? `${diffDays} 天 ${remainingHours} 小时` : `${diffDays} 天`;
   } catch {
     return emptyLabel;
   }
@@ -48,10 +48,10 @@ export function formatResetTime(
 
 function formatShortDuration(ms: number): string {
   const minutes = Math.max(1, Math.round(ms / 60000));
-  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 60) return `${minutes} 分钟`;
   const hours = Math.floor(minutes / 60);
   const remaining = minutes % 60;
-  return remaining > 0 ? `${hours}h ${remaining}m` : `${hours}h`;
+  return remaining > 0 ? `${hours} 小时 ${remaining} 分钟` : `${hours} 小时`;
 }
 
 /**
@@ -83,10 +83,10 @@ export function formatPaceText(
 
   const msToFull = (elapsedMs / usedPercent) * (100 - usedPercent);
   if (msToFull < msToReset) {
-    return `At current pace, full in ~${formatShortDuration(msToFull)}`;
+    return `按当前速度，约 ${formatShortDuration(msToFull)} 后用尽`;
   }
   const projectedPercent = Math.min(99, Math.round(usedPercent + (usedPercent / elapsedMs) * msToReset));
-  return `At current pace, ~${projectedPercent}% at reset`;
+  return `按当前速度，重置时预计使用约 ${projectedPercent}%`;
 }
 
 export function getProgressColor(usedPercent: number): string {

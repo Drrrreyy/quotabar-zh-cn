@@ -72,9 +72,9 @@ export function formatEventTime(time: string, now: number = Date.now()): string 
   const timestamp = Date.parse(time);
   if (!Number.isFinite(timestamp)) return '';
   const diffMinutes = Math.floor((now - timestamp) / 60000);
-  if (diffMinutes < 1) return 'now';
-  if (diffMinutes < 60) return `${diffMinutes}m ago`;
+  if (diffMinutes < 1) return '刚刚';
+  if (diffMinutes < 60) return `${diffMinutes} 分钟前`;
   const diffHours = Math.floor(diffMinutes / 60);
-  if (diffHours < 24) return `${diffHours}h ago`;
-  return new Date(timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  if (diffHours < 24) return `${diffHours} 小时前`;
+  return new Date(timestamp).toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' });
 }

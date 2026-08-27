@@ -2,7 +2,7 @@
 //!
 //! Token resolution order:
 //!   1. CURSOR_SESSION_TOKEN env var
-//!   2. ~/Library/Application Support/Cursor/User/globalStorage/state.vscdb
+//!   2. Cursor's platform config directory (`state.vscdb`)
 //!      byte-scanned for the `WorkosCursorSessionToken` literal (no SQLite dep).
 
 use crate::domain::models::CursorData;
@@ -27,9 +27,16 @@ fn cursor_cache() -> &'static Mutex<Option<CachedCursor>> {
     CURSOR_CACHE.get_or_init(|| Mutex::new(None))
 }
 
+fn state_vscdb_path_from(config_dir: &std::path::Path) -> PathBuf {
+    config_dir
+        .join("Cursor")
+        .join("User")
+        .join("globalStorage")
+        .join("state.vscdb")
+}
+
 fn state_vscdb_path() -> Option<PathBuf> {
-    dirs::home_dir()
-        .map(|home| home.join("Library/Application Support/Cursor/User/globalStorage/state.vscdb"))
+    dirs::config_dir().map(|config_dir| state_vscdb_path_from(&config_dir))
 }
 
 fn read_env_token() -> Option<String> {
@@ -278,6 +285,19 @@ fn parse_usage_payload(data: &serde_json::Value) -> CursorData {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cursor_state_path_uses_the_platform_config_directory() {
+        let path = state_vscdb_path_from(std::path::Path::new("platform-config"));
+        assert_eq!(
+            path,
+            PathBuf::from("platform-config")
+                .join("Cursor")
+                .join("User")
+                .join("globalStorage")
+                .join("state.vscdb")
+        );
+    }
 
     #[test]
     fn extracts_token_from_padded_tail() {

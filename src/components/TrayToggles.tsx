@@ -18,7 +18,7 @@ interface TrayTogglesProps {
 function renderToggle(entry: TrayToggleEntry, onToggle: (service: TrayServiceName) => void) {
   const disableToggle = entry.enabled && !entry.canDisable;
   const statusText = entry.connected
-    ? entry.connectedHint ?? 'Connected'
+    ? entry.connectedHint ?? '已连接'
     : entry.disconnectedHint;
   return (
     <div className="dock-toggle tray-toggle" key={entry.service}>
@@ -34,7 +34,7 @@ function renderToggle(entry: TrayToggleEntry, onToggle: (service: TrayServiceNam
         className={`tray-toggle-button ${entry.enabled ? 'checked' : ''} ${disableToggle ? 'disabled' : ''}`}
         aria-checked={entry.enabled}
         aria-disabled={disableToggle}
-        aria-label={`${entry.label} toggle`}
+        aria-label={`${entry.label} 开关`}
         disabled={disableToggle}
         onClick={() => onToggle(entry.service)}
       >
@@ -47,7 +47,7 @@ function renderToggle(entry: TrayToggleEntry, onToggle: (service: TrayServiceNam
 export default function TrayToggles({ entries, onToggle }: TrayTogglesProps) {
   return (
     <div className="tray-settings">
-      <div className="settings-title">Tray</div>
+      <div className="settings-title">菜单栏</div>
       <div className="tray-toggle-list">
         {entries.map((entry) => renderToggle(entry, onToggle))}
       </div>

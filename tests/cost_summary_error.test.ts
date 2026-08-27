@@ -5,15 +5,15 @@ import {
 } from '../src/components/CostSummarySection';
 
 describe('getCostSummaryErrorMessage', () => {
-  test('preserves string errors returned by Tauri commands', () => {
+  test('keeps backend details after a Chinese error prefix', () => {
     expect(getCostSummaryErrorMessage('ccstats failed to parse local usage')).toBe(
-      'ccstats failed to parse local usage',
+      '服务返回错误：ccstats failed to parse local usage',
     );
   });
 
   test('falls back only for empty or unknown errors', () => {
-    expect(getCostSummaryErrorMessage('')).toBe('Failed to load cost summary');
-    expect(getCostSummaryErrorMessage(null)).toBe('Failed to load cost summary');
+    expect(getCostSummaryErrorMessage('')).toBe('无法加载费用汇总');
+    expect(getCostSummaryErrorMessage(null)).toBe('无法加载费用汇总');
   });
 });
 

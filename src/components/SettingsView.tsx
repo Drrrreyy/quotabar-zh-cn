@@ -85,29 +85,29 @@ export default function SettingsView({
   };
 
   return (
-    <div className="settings-view" aria-label="Settings">
+    <div className="settings-view" aria-label="设置">
       <div className="settings-view-header">
         <button
           type="button"
           className="settings-back-btn"
           onClick={onClose}
-          aria-label="Back to provider view"
+          aria-label="返回服务页面"
         >
           ‹
         </button>
         <div>
-          <div className="overview-kicker">Settings</div>
-          <h1>Controls</h1>
+          <div className="overview-kicker">设置</div>
+          <h1>控制项</h1>
         </div>
       </div>
 
       <div className="settings-block">
-        <div className="settings-section-title">Appearance</div>
+        <div className="settings-section-title">外观</div>
         <ThemeSelector currentTheme={theme} onThemeChange={onThemeChange} />
       </div>
 
       <div className="settings-block">
-        <div className="settings-section-title">Menu bar style</div>
+        <div className="settings-section-title">菜单栏样式</div>
         <div className="settings-seg">
           {TRAY_STYLE_OPTIONS.map((option) => (
             <button
@@ -121,12 +121,12 @@ export default function SettingsView({
           ))}
         </div>
         <div className="settings-line">
-          <span>Cycle one icon through providers</span>
+          <span>使用一个图标轮换显示服务</span>
           <button
             type="button"
             role="switch"
             aria-checked={trayCycle}
-            aria-label="Cycle one icon through providers"
+            aria-label="使用一个图标轮换显示服务"
             className={`target-switch ${trayCycle ? 'on' : ''}`}
             onClick={onTrayCycleToggle}
           >
@@ -136,7 +136,7 @@ export default function SettingsView({
       </div>
 
       <div className="settings-block">
-        <div className="settings-section-title">Switcher providers</div>
+        <div className="settings-section-title">切换器中的服务</div>
         {SERVICES.map((service) => (
           <label className="settings-line" key={service}>
             <span>{SERVICE_META[service].label}</span>
@@ -149,11 +149,11 @@ export default function SettingsView({
             <span className={`target-switch ${switcherVisibility[service] ? 'on' : ''}`}><span /></span>
           </label>
         ))}
-        <div className="settings-hint">Hidden providers keep refreshing; at least one stays visible.</div>
+        <div className="settings-hint">隐藏的服务仍会刷新；必须至少保留一个可见服务。</div>
       </div>
 
       <div className="settings-block">
-        <div className="settings-section-title">Panel sections</div>
+        <div className="settings-section-title">面板内容</div>
         {PANEL_SECTION_ORDER.map((key) => (
           <label className="settings-line" key={key}>
             <span>{PANEL_SECTION_LABELS[key]}</span>
@@ -169,7 +169,7 @@ export default function SettingsView({
       </div>
 
       <div className="settings-block">
-        <div className="settings-section-title">Monthly budgets</div>
+        <div className="settings-section-title">每月预算</div>
         {BUDGET_SOURCES.map((source) => (
           <label className="settings-line" key={source}>
             <span>{SERVICE_META[source].label}</span>
@@ -180,19 +180,19 @@ export default function SettingsView({
                 type="number"
                 min="0"
                 step="1"
-                placeholder="none"
+                placeholder="无"
                 value={budgets[source] ?? ''}
                 onChange={(event) => handleBudgetChange(source, event.target.value)}
-                aria-label={`${SERVICE_META[source].label} monthly budget in USD`}
+                aria-label={`${SERVICE_META[source].label} 的美元月度预算`}
               />
             </span>
           </label>
         ))}
-        <div className="settings-hint">Shown as a budget bar in the Local cost section.</div>
+        <div className="settings-hint">将在“本地费用”区域显示为预算进度条。</div>
       </div>
 
       <div className="settings-block">
-        <div className="settings-section-title">Notifications</div>
+        <div className="settings-section-title">通知</div>
         {NOTIFICATION_ROWS.map(({ key, label }) => (
           <label className="settings-line" key={key}>
             <span>{label}</span>
@@ -208,12 +208,12 @@ export default function SettingsView({
       </div>
 
       <div className="settings-block">
-        <div className="settings-section-title">Menu bar items</div>
+        <div className="settings-section-title">菜单栏项目</div>
         <TrayToggles entries={trayEntries} onToggle={onTrayToggle} />
       </div>
 
       <div className="settings-block">
-        <div className="settings-section-title">Recent events</div>
+        <div className="settings-section-title">最近事件</div>
         {events.length > 0 ? (
           <div className="event-list">
             {events.slice(0, 6).map((event) => (
@@ -225,15 +225,15 @@ export default function SettingsView({
             ))}
           </div>
         ) : (
-          <div className="settings-hint">No events yet.</div>
+          <div className="settings-hint">暂无事件。</div>
         )}
       </div>
 
       {isMacOS && (
         <div className="settings-block">
-          <div className="settings-section-title">Dock</div>
+          <div className="settings-section-title">程序坞</div>
           <label className="settings-line">
-            <span>Hide Dock icon</span>
+            <span>隐藏程序坞图标</span>
             <input
               className="native-switch-input"
               type="checkbox"

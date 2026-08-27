@@ -1,7 +1,7 @@
 export const STORAGE_WRITE_FAILURE_MESSAGE =
-  'Your change applies to this session, but could not be saved.';
+  '更改已在本次运行中生效，但无法保存。';
 export const STORAGE_READ_FAILURE_MESSAGE =
-  'Saved data could not be loaded. Default values are being used.';
+  '无法加载已保存的数据，当前使用默认值。';
 
 export type StorageReadResult<T> =
   | { status: 'missing' }

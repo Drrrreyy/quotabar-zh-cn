@@ -9,6 +9,7 @@ use std::{
 
 /// Snapshots older than this are ignored entirely.
 pub const STALE_MAX_AGE: Duration = Duration::from_secs(24 * 60 * 60);
+const APP_RUNTIME_DIR: &str = "quotabar-zhcn";
 
 #[derive(serde::Serialize, serde::Deserialize)]
 struct Snapshot<T> {
@@ -38,7 +39,7 @@ pub fn classify_snapshot(age: Duration, ttl: Duration, already_served: bool) -> 
 }
 
 fn default_cache_dir() -> Option<PathBuf> {
-    dirs::cache_dir().map(|dir| dir.join("quotabar"))
+    dirs::cache_dir().map(|dir| dir.join(APP_RUNTIME_DIR))
 }
 
 fn snapshot_path(base_dir: &Path, cache_key: &str) -> PathBuf {
@@ -180,6 +181,15 @@ mod tests {
         assert_eq!(
             overview.file_name().and_then(|name| name.to_str()),
             Some("cost-overview-claude-USD-local.json")
+        );
+    }
+
+    #[test]
+    fn localized_build_uses_an_isolated_cache_directory() {
+        let path = default_cache_dir().expect("cache directory should resolve");
+        assert_eq!(
+            path.file_name().and_then(|name| name.to_str()),
+            Some(APP_RUNTIME_DIR)
         );
     }
 

@@ -3,6 +3,7 @@ import { backend } from '../services/backend';
 import type { AntigravityData } from '../types/models';
 import ProviderDetailHeader from './ProviderDetailHeader';
 import { useLatestRequestGeneration } from '../hooks/use_latest_request_generation';
+import { localizeErrorMessage } from '../services/localize_error';
 
 interface AntigravityPanelProps {
   onConnectionChange?: (connected: boolean) => void;
@@ -31,7 +32,7 @@ export default function AntigravityPanel({
       onConnectionChange?.(info.connected);
     } catch (err) {
       if (!request_generation.isCurrent(generation)) return;
-      const message = err instanceof Error ? err.message : 'Failed to load Antigravity status';
+      const message = err instanceof Error ? localizeErrorMessage(err.message) : '无法加载 Antigravity 状态';
       setData({ connected: false, status: 'error', error: message });
       onConnectionChange?.(false);
     } finally {
@@ -62,16 +63,16 @@ export default function AntigravityPanel({
     <div className="codex-panel">
       <ProviderDetailHeader
         service="antigravity"
-        status={data?.connected ? 'Preview' : 'Pending'}
+        status={data?.connected ? '预览' : '等待支持'}
         plan="Antigravity"
         usedPercent={null}
       />
 
       <div className="offline-panel">
         <div className="offline-tile">Ag</div>
-        <div className="offline-title">Antigravity is not connected</div>
+        <div className="offline-title">Antigravity 未连接</div>
         <div className="offline-hint">
-          Antigravity quota tracking is pending provider support. Check sign-in status below.
+          Antigravity 配额跟踪仍在等待服务支持。请在下方检查登录状态。
         </div>
         <div className="offline-command">
           <span>antigravity status</span>
@@ -81,7 +82,7 @@ export default function AntigravityPanel({
 
       {data?.error && !loading && (
         <p className="hint" style={{ marginTop: 12, fontSize: 11, opacity: 0.6 }}>
-          Backend status: {data.error}
+          后端状态：{data.error}
         </p>
       )}
     </div>

@@ -16,7 +16,7 @@ import {
 } from '../src/services/storage';
 import { TRAY_GUARD_TOAST_MS } from '../src/services/app_state';
 
-const SWITCHER_GUARD_MESSAGE = 'At least one provider must stay in the switcher';
+const SWITCHER_GUARD_MESSAGE = '切换器中必须至少保留一个服务';
 
 const harness = vi.hoisted(() => ({
   initial_visibility: {

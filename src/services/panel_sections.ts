@@ -7,10 +7,10 @@ export type PanelSectionVisibility = Record<PanelSectionKey, boolean>;
 export const PANEL_SECTION_ORDER: PanelSectionKey[] = ['timeline', 'cost', 'trend', 'tips'];
 
 export const PANEL_SECTION_LABELS: Record<PanelSectionKey, string> = {
-  timeline: 'Reset timeline',
-  cost: 'Local cost',
-  trend: 'Usage trend',
-  tips: 'Smart tips',
+  timeline: '重置时间线',
+  cost: '本地费用',
+  trend: '用量趋势',
+  tips: '智能提示',
 };
 
 const STORAGE_KEY = 'claude-quota-panel-sections';

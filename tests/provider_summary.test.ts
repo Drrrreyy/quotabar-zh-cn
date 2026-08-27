@@ -16,10 +16,10 @@ describe('provider summary helpers', () => {
       { claude: null, codex: 0, cursor: null, antigravity: null },
     );
 
-    expect(summaries.find((summary) => summary.id === 'claude')?.statusText).toBe('Ready');
-    expect(summaries.find((summary) => summary.id === 'codex')?.statusText).toBe('0% used');
-    expect(summaries.find((summary) => summary.id === 'cursor')?.statusText).toBe('Offline');
-    expect(summaries.find((summary) => summary.id === 'antigravity')?.statusText).toBe('Syncing');
+    expect(summaries.find((summary) => summary.id === 'claude')?.statusText).toBe('就绪');
+    expect(summaries.find((summary) => summary.id === 'codex')?.statusText).toBe('已用 0%');
+    expect(summaries.find((summary) => summary.id === 'cursor')?.statusText).toBe('离线');
+    expect(summaries.find((summary) => summary.id === 'antigravity')?.statusText).toBe('同步中');
   });
 
   test('builds and sorts only real quota windows', () => {
@@ -31,7 +31,7 @@ describe('provider summary helpers', () => {
 
     const windows = sortMostConstrained(buildClaudeQuotaWindows(quota));
 
-    expect(windows.map((window) => window.label)).toEqual(['Fable 5 7-day', '5-hour usage']);
+    expect(windows.map((window) => window.label)).toEqual(['Fable 5 7 天', '5 小时用量']);
     expect(buildClaudeQuotaWindows({ connected: true })).toEqual([]);
   });
 

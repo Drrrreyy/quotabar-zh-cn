@@ -15,7 +15,7 @@ import type {
 type TrayService = 'claude' | 'codex' | 'cursor' | 'antigravity';
 
 export const BACKEND_UNAVAILABLE_MESSAGE =
-  'QuotaBar desktop backend is unavailable in browser preview';
+  '浏览器预览中无法使用 QuotaBar 桌面后端';
 
 export function hasTauriBackend(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;

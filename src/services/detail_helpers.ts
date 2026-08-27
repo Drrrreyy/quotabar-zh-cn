@@ -10,7 +10,7 @@ export function getHighUsageTip(
     .sort((a, b) => b.usedPercent - a.usedPercent)[0];
 
   if (!window) return null;
-  return `${window.providerLabel} ${window.label} is at ${Math.round(window.usedPercent)}%.`;
+  return `${window.providerLabel} 的${window.label}已使用 ${Math.round(window.usedPercent)}%。`;
 }
 
 export function getAvailableResetCredits(

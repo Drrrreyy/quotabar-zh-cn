@@ -93,6 +93,7 @@ import {
 import { useServiceEvents } from './hooks/use_service_events';
 import { usePopoverWindow } from './hooks/use_popover_window';
 import { useLatestRequestGeneration } from './hooks/use_latest_request_generation';
+import { localizeErrorMessage } from './services/localize_error';
 
 // Re-exported for existing tests/importers.
 export {
@@ -108,7 +109,7 @@ type ToastValue = string | null;
 type ToastSetter = (value: ToastValue | ((current: ToastValue) => ToastValue)) => void;
 type ToastScheduler = (callback: () => void, delayMs: number) => void;
 
-const SWITCHER_GUARD_MESSAGE = 'At least one provider must stay in the switcher';
+const SWITCHER_GUARD_MESSAGE = '切换器中必须至少保留一个服务';
 
 const scheduleToastClear: ToastScheduler = (callback, delayMs) => {
   setTimeout(callback, delayMs);
@@ -285,7 +286,7 @@ export default function App() {
       if (!claude_request_generation.isCurrent(generation)) return;
 
       if (data.error) {
-        setClaudeError(data.error);
+        setClaudeError(localizeErrorMessage(data.error));
         if (!data.error.includes('429')) {
           setQuota(null);
         }
@@ -298,8 +299,8 @@ export default function App() {
       setServiceConnected('claude', data.connected);
     } catch (err) {
       if (!claude_request_generation.isCurrent(generation)) return;
-      const message = err instanceof Error ? err.message : 'Unknown error';
-      setClaudeError(message);
+      const message = err instanceof Error ? err.message : '未知错误';
+      setClaudeError(localizeErrorMessage(message));
       claudeIntervalRef.current = getClaudeRefreshIntervalMs(message);
       setServiceConnected('claude', false);
     } finally {
@@ -422,8 +423,8 @@ export default function App() {
 
   const handleBonusExpiring = useCallback((daysLeft: number) => {
     const text = daysLeft <= 0
-      ? 'Codex bonus reset expires today'
-      : `Codex bonus reset expires in ${daysLeft}d`;
+      ? 'Codex 额外重置次数今天到期'
+      : `Codex 额外重置次数将在 ${daysLeft} 天后到期`;
     logEvent('warning', text);
     if (notifSettings.bonus) {
       void notify('QuotaBar', text, createNotificationFailureOptions(logEvent));
@@ -575,7 +576,7 @@ export default function App() {
           break;
       }
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to open dashboard';
+      const message = err instanceof Error ? err.message : '无法打开控制台';
       setToast(message);
       setTimeout(() => setToast(null), 2000);
     }
@@ -657,13 +658,13 @@ export default function App() {
     : BACKGROUND_REFRESH_INTERVAL_MS;
   // Keep this short: the footer status slot only fits ~8 characters.
   const footerStatus = activeLoading
-    ? 'Updating...'
+    ? '更新中...'
     : lastUpdatedAt != null
-      ? `Upd. ${formatEventTime(new Date(lastUpdatedAt).toISOString())}`
+      ? `更新于 ${formatEventTime(new Date(lastUpdatedAt).toISOString())}`
       : '';
   const footerStatusTitle = lastUpdatedAt != null
-    ? `Last updated ${new Date(lastUpdatedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`
-    : 'Not updated yet';
+    ? `上次更新：${new Date(lastUpdatedAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`
+    : '尚未更新';
   const providerSummaries = buildProviderSummaries(tabConnected, serviceLoading, serviceUsage);
   const switcherSummaries = providerSummaries.filter((summary) => switcherVisibility[summary.id]);
   const allQuotaWindows = [

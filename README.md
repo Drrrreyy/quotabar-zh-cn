@@ -1,98 +1,76 @@
-# QuotaBar
+# QuotaBar ZH
 
-[![CI](https://github.com/majiayu000/quotabar/actions/workflows/ci.yml/badge.svg)](https://github.com/majiayu000/quotabar/actions/workflows/ci.yml)
+[![CI](https://github.com/Drrrreyy/quotabar-zh-cn/actions/workflows/ci.yml/badge.svg)](https://github.com/Drrrreyy/quotabar-zh-cn/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Drrrreyy/quotabar-zh-cn)](https://github.com/Drrrreyy/quotabar-zh-cn/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 <p align="center">
-  <img src="src-tauri/icons/app-icon.svg" alt="QuotaBar logo" width="128" />
+  <img src="src-tauri/icons/app-icon.svg" alt="QuotaBar ZH 图标" width="128" />
 </p>
 
-QuotaBar is a Tauri v2 menubar app for monitoring Claude Code, Codex, Cursor, and Antigravity usage. It shows live quota windows, per-provider tray indicators, and local cost estimates from on-device logs.
+QuotaBar ZH 是 QuotaBar 的简体中文社区本地化版。它常驻 macOS 或 Windows 系统托盘，用来查看 Claude Code、Codex、Cursor 和 Antigravity 的额度窗口、已用百分比、重置时间以及本地费用估算。
 
-## Features
+> 本项目基于 [majiayu000/quotabar](https://github.com/majiayu000/quotabar) v0.3.1，遵循上游 MIT 许可证。它不是原作者发布的官方中文版；原作者署名、许可证和 Git 历史均予保留。
 
-- Overview: glass popover shell with provider summary tiles and real-data quota windows.
-- Provider switcher: overview plus full-name cards for Claude, Codex, Cursor, and Antigravity.
-- Claude quota: 5-hour, 7-day, Opus, Sonnet, and Claude Design windows.
-- Codex quota: short and weekly ChatGPT usage windows, plus a local weekly pace projection sourced from Codex CLI session data.
-- Cursor quota: signed-in Cursor usage and request-limit windows when session data is available.
-- Antigravity panel: placeholder provider status while quota tracking is pending.
-- Local cost tracking: today, week, and month estimates for Claude Code, Codex, and Cursor.
-- Per-provider tray icons: independent menu bar indicators for supported providers.
-- Tray controls: enable or hide each tray while keeping at least one entry point.
-- Settings view: theme, macOS Hide Dock, and per-provider tray controls keep their existing storage keys.
-- Background polling: refreshes every 60 seconds, backs off to 5 minutes on 429, and backs off to 1 hour on Claude auth failures.
-- Read-only Claude OAuth: reads Claude Code credentials from the correct source, but never refreshes or writes OAuth tokens.
-- Hidden-window polling: disables macOS webview throttling so menubar mode keeps working.
+## 下载
 
-## Demo Proof
+请从 [GitHub Releases](https://github.com/Drrrreyy/quotabar-zh-cn/releases/latest) 下载与你的系统对应的安装包：
 
-![QuotaBar browser preview without provider credentials](docs/assets/quotabar-no-provider-preview.png)
+| 系统 | 文件 | 说明 |
+| --- | --- | --- |
+| Windows 10/11 x64 | `.exe` | 推荐普通用户使用的安装程序 |
+| Windows 10/11 x64 | `.msi` | 适合需要 MSI 的用户或管理员 |
+| Apple 芯片 Mac | `.dmg` | 适用于 M1、M2、M3、M4 等 arm64 Mac |
 
-This `v0.3.1` screenshot was refreshed on 2026-08-22 from the production React UI in browser preview without a Tauri desktop backend. It intentionally shows the default unavailable-backend state and includes no provider quota values, account identifiers, tokens, cookies, or sessions. Desktop widget and notification visuals are static design previews only until a runtime implementation ships. See `docs/demo-proof.md` for the capture scope and refresh steps.
+当前安装包没有商业代码签名证书：Windows 可能显示 Microsoft Defender SmartScreen 提示；macOS 构建使用临时签名但没有苹果公证。请只从本仓库 Release 下载并核对该版本公布的 SHA-256。
 
-## Quota Semantics
+## 主要功能
 
-- Claude tray value:
-  - prefers `weeklyTotal`
-  - falls back to max of `weeklyOpus`, `weeklySonnet`, `weeklyDesign`, and `weeklyFable5`
-  - falls back to current session usage
-- Codex tray value:
-  - prefers `secondary_window.used_percent`
-  - falls back to `primary_window.used_percent`
-- Cursor tray value:
-  - uses Cursor quota percentage when available
-- Antigravity tray value:
-  - shows provider availability while usage tracking is pending
-- Tray percentages represent used quota, not remaining quota.
+- 简体中文界面、设置、系统托盘菜单、通知和常见错误提示。
+- Codex：显示 ChatGPT 短时和每周额度窗口，并结合本地 Codex CLI 会话估算每周使用速度。
+- Claude Code：显示会话、每周及模型额度窗口。
+- Cursor：显示登录账户可用的请求额度信息。
+- Antigravity：显示当前可用状态；上游尚未提供稳定的额度窗口。
+- Claude、Codex 和 Cursor 的今天、本周、本月本地费用估算。
+- 每个服务都有独立托盘图标，可选择显示百分比、圆环或服务图标。
+- 中文版使用独立应用标识、缓存和日志目录，不覆盖原版 QuotaBar。
 
-## Project Layout
+托盘图标显示的是“已使用百分比”，不是剩余百分比。例如显示 `18%` 代表已经使用 18%，约剩 82%。
 
-- Frontend:
-  - `src/App.tsx`
-  - `src/components/*`
-  - `src/services/backend.ts`
-  - `src/services/service_meta.ts`
-  - `src/services/tray_visibility.ts`
-  - `src/types/models.ts`
-  - `src/utils/*`
-- Backend:
-  - `src-tauri/src/commands.rs`
-  - `src-tauri/src/domain/models.rs`
-  - `src-tauri/src/services/claude.rs`
-  - `src-tauri/src/services/codex.rs`
-  - `src-tauri/src/services/cursor.rs`
-  - `src-tauri/src/services/antigravity.rs`
-  - `src-tauri/src/services/cost.rs`
-  - `src-tauri/src/services/http.rs`
-  - `src-tauri/src/services/tray.rs`
-  - `src-tauri/src/services/tray_icon.rs`
-  - `src-tauri/src/services/window.rs`
-- Release notes:
-  - `CHANGELOG.md`
-  - `docs/release.md`
+## Windows 安装与使用
 
-## Requirements
+1. 在 [Releases](https://github.com/Drrrreyy/quotabar-zh-cn/releases/latest) 下载 x64 `.exe` 或 `.msi`。
+2. 双击安装。若 SmartScreen 出现提示，请先确认文件来自本仓库并核对 SHA-256；确认可信后再选择“更多信息”。
+3. 启动 `QuotaBar ZH`。它是系统托盘应用，不一定显示普通主窗口或任务栏按钮。
+4. 在任务栏右下角的托盘区域找到 Codex 图标并点击，即可查看 ChatGPT Pro/Codex 额度。
+5. 图标没出现时，请先展开 Windows 的“隐藏的图标”区域。
 
-- macOS or Windows
-- Node.js with npm
-- Rust toolchain
-- Tauri prerequisites installed
-- Claude Code login for Claude quota and cost data
-- Codex login for Codex quota and cost data
-- Cursor sign-in or `CURSOR_SESSION_TOKEN` for Cursor quota data
-- Antigravity installed for Antigravity provider status
+### Windows 的账号读取方式
 
-## Development
+- Codex：读取当前用户目录中的 `.codex/auth.json`，建议先通过 Codex 官方登录流程完成登录。
+- Cursor：优先读取 `CURSOR_SESSION_TOKEN`，否则从当前平台的 Cursor 配置目录查找登录状态。
+- Claude Code：Windows 没有 macOS 钥匙串，需要用户在自己的电脑上配置 `CLAUDE_CODE_OAUTH_TOKEN`。
+- QuotaBar ZH 不负责登录，也不会修改这些凭证。不要把 Token、密码、Cookie 或会话文件发到 Issue。
 
-```bash
-npm ci
-npm run tauri dev
-```
+## macOS 安装与使用
 
-## Build
+1. 下载并打开 `.dmg`。
+2. 把 `QuotaBar ZH` 拖入“应用程序”。
+3. 首次打开如果被阻止，可在 Finder 中右键应用选择“打开”，或进入“系统设置 → 隐私与安全性”核对应用名称后选择“仍要打开”。不要关闭系统全局安全功能。
+4. 这是菜单栏应用。打开后请点击屏幕顶部的 Codex、Claude 或 Cursor 图标。
 
-Frontend and Rust verification:
+## 隐私与安全边界
+
+- 额度读取保持上游的只读设计，不管理提供商登录流程。
+- 不要在 Issue、截图或日志中公开 Token、Cookie、会话、账号标识或私人身份信息。
+- 本地费用数据来自设备上的 CLI 使用记录，可能在尚无本地记录时为空。
+- 额度接口和返回格式由各提供商控制，未来变化可能导致暂时无法读取。
+
+发现安全问题时，请使用 [GitHub 私有安全报告](https://github.com/Drrrreyy/quotabar-zh-cn/security/advisories/new)，不要创建包含凭证的公开 Issue。
+
+## 本地开发
+
+需要 Node.js、npm、Rust 和对应系统的 Tauri 前置依赖。
 
 ```bash
 npm ci
@@ -103,15 +81,7 @@ cargo check --manifest-path src-tauri/Cargo.toml
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
-Local macOS app bundle:
-
-```bash
-npm run tauri build -- --bundles app
-```
-
-`src-tauri/target/release/bundle/macos/QuotaBar.app`
-
-Downloadable release bundles:
+构建安装包：
 
 ```bash
 # macOS
@@ -121,95 +91,20 @@ npm run tauri build -- --bundles dmg
 npm run tauri build -- --bundles msi,nsis
 ```
 
-Expected output locations:
+正式公开的 Windows 安装包由仓库中的 `release-artifacts` GitHub Actions 工作流在 `windows-2022` 环境构建，再经校验后附加到 Release。
 
-`src-tauri/target/release/bundle/dmg/`
-`src-tauri/target/release/bundle/msi/`
-`src-tauri/target/release/bundle/nsis/`
+## 当前限制
 
-## Release Artifacts
+- 公开构建目标是 Apple 芯片 macOS 和 Windows x64；Windows ARM 未验证。
+- Windows 安装包未购买代码签名证书，可能触发 SmartScreen。
+- macOS 安装包没有苹果开发者公证。
+- Antigravity 目前只显示服务状态，没有真实额度窗口。
+- Cursor 和各服务的非公开接口可能随提供商更新而变化。
 
-The latest published release is available from [GitHub Releases](https://github.com/majiayu000/quotabar/releases/latest).
+## 许可证与致谢
 
-The v0.3.1 macOS artifact is unsigned and not notarized. macOS may require users to approve the app in Privacy & Security before first launch.
+本项目遵循 [MIT License](LICENSE)。
 
-Release candidates should be built by the `release-artifacts` GitHub Actions workflow or from a clean checkout, then attached manually to the matching GitHub release only after final human approval. The workflow uploads build artifacts for inspection; it does not publish a GitHub Release. See [docs/release.md](docs/release.md) for the release checklist.
-
-## Install / Run
-
-For normal use, download the current installer from [GitHub Releases](https://github.com/majiayu000/quotabar/releases/latest). For development, install from a local build.
-
-macOS:
-
-```bash
-./scripts/stop_app.sh
-./scripts/install_app.sh
-./scripts/run_app.sh
-```
-
-Or one-shot restart after rebuild:
-
-```bash
-./scripts/reinstall_and_run.sh
-```
-
-Windows:
-
-- Download the `.msi` or `.exe` from GitHub Releases.
-- Build installer: `npm run tauri build -- --bundles msi,nsis`
-- Install from the generated `.msi` or `.exe`
-
-## Verification
-
-```bash
-npm test
-npm run build
-cargo fmt --manifest-path src-tauri/Cargo.toml --check
-cargo check --manifest-path src-tauri/Cargo.toml
-cargo test --manifest-path src-tauri/Cargo.toml
-npm run tauri build -- --bundles app
-```
-
-## Limitations
-
-- QuotaBar reads local provider auth state; it does not manage provider login flows.
-- Claude quota depends on Claude Code OAuth credentials and Anthropic's current usage response shape.
-- Codex quota depends on `~/.codex/auth.json` and ChatGPT usage windows returned by the current backend API.
-- Cursor quota requires Cursor sign-in or `CURSOR_SESSION_TOKEN`.
-- Antigravity support currently reports provider availability only; quota windows are not exposed yet.
-- Cost estimates are derived from local logs and may be empty until provider tools have written usage history.
-
-## Troubleshooting
-
-- Tray icon flashes then disappears:
-  - check menu bar manager hidden area, such as Ice or Bartender
-  - ensure the app is not auto-grouped into hidden extras
-- No Claude quota data:
-  - macOS: ensure Claude Code login exists in Keychain with `claude login`
-  - Windows/Linux: set `CLAUDE_CODE_OAUTH_TOKEN`
-  - if Claude auth fails, re-login with Claude Code and click Refresh
-- No Codex quota data:
-  - ensure `~/.codex/auth.json` is valid
-  - run the `codex` login flow again if the token expired
-- No Cursor quota data:
-  - sign in to Cursor
-  - or set `CURSOR_SESSION_TOKEN`
-- Antigravity quota is pending:
-  - Antigravity support currently exposes provider status, not quota windows
-- Persistent 429 rate limiting:
-  - QuotaBar uses a Claude Code user agent and serves stale cached data when available
-  - polling backs off to 5 minutes after 429 responses
-- Cost data is empty:
-  - local logs may not exist yet
-  - costs are estimated offline from local Claude/Codex logs via `ccstats`
-
-## Support and Security
-
-- Bugs and feature requests: use GitHub issues.
-- Security or credential exposure: use GitHub private security advisories. Do not paste provider tokens, cookies, session files, or local auth material into public issues.
-- Contributor setup and expectations: see [CONTRIBUTING.md](CONTRIBUTING.md).
-- Security scope and reporting: see [SECURITY.md](SECURITY.md).
-
-## License
-
-MIT
+- 上游项目：[majiayu000/quotabar](https://github.com/majiayu000/quotabar)
+- 上游作者与贡献者保留其原始版权和 Git 历史。
+- 本仓库只维护简体中文本地化、独立发行标识和必要的跨平台兼容修改。

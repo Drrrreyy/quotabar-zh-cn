@@ -15,18 +15,18 @@ export interface NotificationDeliveryOptions {
 }
 
 export const NOTIFICATION_DEDUPE_FAILURE_MESSAGE =
-  'Notification delivery could not verify recent delivery history.';
+  '无法核实近期通知记录。';
 export const NOTIFICATION_PERMISSION_DENIED_MESSAGE =
-  'Notification permission was denied.';
+  '通知权限已被拒绝。';
 export const NOTIFICATION_DELIVERY_FAILURE_MESSAGE =
-  'System notification delivery failed.';
+  '系统通知发送失败。';
 const NOTIFICATION_FAILURE_REPORTING_MESSAGE =
-  'Failed to report notification delivery failure.';
+  '无法报告通知发送失败。';
 
 export const NOTIFICATION_ROWS: Array<{ key: NotificationKey; label: string }> = [
-  { key: 'q80', label: 'Alert at 80% used' },
-  { key: 'q95', label: 'Critical alert at 95%' },
-  { key: 'bonus', label: 'Bonus expiry reminders' },
+  { key: 'q80', label: '已用 80% 时提醒' },
+  { key: 'q95', label: '已用 95% 时紧急提醒' },
+  { key: 'bonus', label: '额外重置次数到期提醒' },
 ];
 
 const STORAGE_KEY = 'claude-quota-notifications';

@@ -1,6 +1,10 @@
-# First-Release Runbook
+# QuotaBar ZH Release Runbook
 
-QuotaBar's first published GitHub Release is `v0.2.0`.
+QuotaBar ZH's first public release is `v0.3.1-zh.1`, based on upstream
+QuotaBar `v0.3.1`. The application and Windows installer version remains
+`0.3.1`; the `-zh.1` suffix belongs to the Git tag and GitHub Release so the
+localized build remains distinguishable without violating Windows installer
+version requirements.
 
 This runbook prepares future release artifacts, but it does not authorize
 publishing. Create a public release only after a human approves the tag,
@@ -10,7 +14,9 @@ artifacts, release notes, and signing/notarization decision.
 
 Before tagging:
 
-- Working tree is clean and based on `origin/main`.
+- Working tree is clean and based on the localized repository's `main` branch.
+- The upstream base revision is documented and the MIT license and attribution
+  are preserved.
 - Version matches in `package.json`, `src-tauri/Cargo.toml`, and
   `src-tauri/tauri.conf.json`.
 - `CHANGELOG.md` has release notes outside `Unreleased`.
@@ -77,7 +83,7 @@ Publishing is a separate human-gated step:
 
 1. Decide whether this release is signed/notarized. Unsigned macOS builds may
    trigger Gatekeeper warnings and should be labeled as tester builds.
-2. Create an annotated tag only after the release notes are final.
+2. Create the annotated `v0.3.1-zh.1` tag only after the release notes are final.
 3. Create the GitHub Release manually.
 4. Attach the inspected workflow artifacts to the release.
 5. Record the release URL and the exact verification commands used.

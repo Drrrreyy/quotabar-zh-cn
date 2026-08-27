@@ -19,20 +19,30 @@ fn last_good_info() -> &'static Mutex<Option<CodexData>> {
     LAST_GOOD_INFO.get_or_init(|| Mutex::new(None))
 }
 
+fn log_directory() -> Option<PathBuf> {
+    #[cfg(target_os = "macos")]
+    {
+        dirs::home_dir().map(|home| home.join("Library/Logs/quotabar-zhcn"))
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        dirs::data_local_dir().map(|base| base.join("QuotaBar ZH").join("Logs"))
+    }
+}
+
 fn log_msg(msg: &str) {
     let timestamp = chrono::Local::now().format("%Y-%m-%d %H:%M:%S%.3f");
     let line = format!("[{timestamp}] {msg}\n");
 
     print!("{line}");
 
-    let home_dir = match dirs::home_dir() {
+    let log_dir = match log_directory() {
         Some(path) => path,
         None => {
-            eprintln!("[CodexLog] failed to resolve home directory");
+            eprintln!("[CodexLog] failed to resolve log directory");
             return;
         }
     };
-    let log_dir = home_dir.join("Library/Logs/quotabar");
     if let Err(error) = fs::create_dir_all(&log_dir) {
         eprintln!("[CodexLog] failed to create log directory: {error}");
         return;

@@ -4,6 +4,7 @@ import { getBudgetForSources, getSavedMonthlyBudgets } from '../services/budget'
 import type { CostDailyPoint, CostDailySeries, CostOverview, CostRangeSummary, CostSource } from '../types/models';
 import { getProgressStyle } from '../utils/quota_format';
 import { useLatestRequestGeneration } from '../hooks/use_latest_request_generation';
+import { localizeErrorMessage } from '../services/localize_error';
 
 interface CostSummarySectionProps {
   source: CostSource | readonly CostSource[];
@@ -55,21 +56,21 @@ export function startCostSummaryAutoRefresh(
 }
 
 export function getCostSummaryErrorMessage(err: unknown): string {
-  if (err instanceof Error) return err.message;
-  if (typeof err === 'string' && err.trim()) return err;
+  if (err instanceof Error) return localizeErrorMessage(err.message);
+  if (typeof err === 'string' && err.trim()) return localizeErrorMessage(err);
   if (err && typeof err === 'object' && 'message' in err) {
     const message = err.message;
-    if (typeof message === 'string' && message.trim()) return message;
+    if (typeof message === 'string' && message.trim()) return localizeErrorMessage(message);
   }
-  return 'Failed to load cost summary';
+  return '无法加载费用汇总';
 }
 
 function formatMoney(value: number | null | undefined, currency: string): string {
-  if (value == null || !Number.isFinite(value)) return 'n/a';
+  if (value == null || !Number.isFinite(value)) return '暂无';
 
   const maximumFractionDigits = Math.abs(value) < 1 ? 4 : 2;
   try {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('zh-CN', {
       style: 'currency',
       currency,
       minimumFractionDigits: 2,
@@ -82,7 +83,7 @@ function formatMoney(value: number | null | undefined, currency: string): string
 
 function formatCompactNumber(value: number): string {
   if (!Number.isFinite(value)) return '0';
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat('zh-CN', {
     notation: 'compact',
     maximumFractionDigits: 1,
   }).format(value);
@@ -90,7 +91,7 @@ function formatCompactNumber(value: number): string {
 
 function formatUpdatedAt(value: string): string {
   try {
-    return new Date(value).toLocaleTimeString('en-US', {
+    return new Date(value).toLocaleTimeString('zh-CN', {
       hour: '2-digit',
       minute: '2-digit',
     });
@@ -101,7 +102,7 @@ function formatUpdatedAt(value: string): string {
 
 function formatCostNote(range: CostRangeSummary | null): string {
   if (!range) return '';
-  return `${formatCompactNumber(range.tokens.totalTokens)} tokens`;
+  return `${formatCompactNumber(range.tokens.totalTokens)} 令牌`;
 }
 
 function pickPrimaryRange(overview: CostOverview | null): CostRangeSummary | null {
@@ -194,7 +195,7 @@ function mergeCostOverviews(overviews: CostOverview[]): CostOverview {
 
   return {
     source: 'all',
-    displayName: 'All providers',
+    displayName: '全部服务',
     currency: 'USD',
     generatedAt: latestTimestamp(overviews.map((overview) => overview.generatedAt)),
     cached: overviews.every((overview) => overview.cached),
@@ -297,12 +298,12 @@ export default function CostSummarySection({
   return (
     <div className="section cost-section">
       <div className="cost-title-row">
-        <span className="section-title">Local cost</span>
+        <span className="section-title">本地费用</span>
         {overview && <span className="cost-note">{formatCostNote(primaryRange)}</span>}
       </div>
 
       {loading && !overview && (
-        <div className="cost-loading">Loading cost...</div>
+        <div className="cost-loading">正在加载费用...</div>
       )}
 
       {error && !overview && (
@@ -330,7 +331,7 @@ export default function CostSummarySection({
               {budgetPercent != null && monthlyBudget != null && (
                 <div className="budget-panel">
                   <div className="budget-row">
-                    <span>Monthly budget</span>
+                    <span>每月预算</span>
                     <strong>
                       {formatMoney(monthCost, monthRange?.currency ?? 'USD')}
                       {' / '}
@@ -372,7 +373,7 @@ export default function CostSummarySection({
                         <span className={hoveredDay ? 'spark-hover-label' : undefined}>
                           {hoveredDay
                             ? `${hoveredDay.date} · ${formatMoney(hoveredDay.costUsd ?? hoveredDay.cost ?? 0, primaryRange.currency)}`
-                            : `${sparkRange === '7d' ? 'Past 7 days' : 'Past 30 days'} · ${formatMoney(sumDailyCost(sparkDays), primaryRange.currency)}`}
+                            : `${sparkRange === '7d' ? '过去 7 天' : '过去 30 天'} · ${formatMoney(sumDailyCost(sparkDays), primaryRange.currency)}`}
                         </span>
                         <span className="spark-range-chips">
                           <button
@@ -380,14 +381,14 @@ export default function CostSummarySection({
                             className={`spark-chip ${sparkRange === '7d' ? 'active' : ''}`}
                             onClick={() => setSparkRange('7d')}
                           >
-                            7D
+                            7 天
                           </button>
                           <button
                             type="button"
                             className={`spark-chip ${sparkRange === '30d' ? 'active' : ''}`}
                             onClick={() => setSparkRange('30d')}
                           >
-                            30D
+                            30 天
                           </button>
                         </span>
                       </div>

@@ -12,7 +12,7 @@ use tauri::{
 
 const ICON_SIZE: u32 = 44;
 const TRAY_SERVICE_ACTIVATED_EVENT: &str = "tray-service-activated";
-const TRAY_HIDDEN_TOOLTIP_SUFFIX: &str = "hidden";
+const TRAY_HIDDEN_TOOLTIP_SUFFIX: &str = "已隐藏";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct TraySnapshot {
@@ -242,15 +242,15 @@ fn toggle_main_window(app: &AppHandle) {
 
 fn format_tooltip(service: TrayService, percentage: Option<u8>) -> String {
     match percentage {
-        Some(value) => format!("{}: {}% used", service.label(), value.min(100)),
-        None => format!("{}: unavailable", service.label()),
+        Some(value) => format!("{}：已用 {}%", service.label(), value.min(100)),
+        None => format!("{}：不可用", service.label()),
     }
 }
 
 fn build_service_tray(app: &AppHandle, service: TrayService) -> tauri::Result<()> {
     let show_item =
-        MenuItemBuilder::with_id(service.show_menu_id(), "Show / Hide Window").build(app)?;
-    let quit_item = MenuItemBuilder::with_id(service.quit_menu_id(), "Quit").build(app)?;
+        MenuItemBuilder::with_id(service.show_menu_id(), "显示 / 隐藏窗口").build(app)?;
+    let quit_item = MenuItemBuilder::with_id(service.quit_menu_id(), "退出").build(app)?;
     let menu = MenuBuilder::new(app)
         .items(&[&show_item, &quit_item])
         .build()?;
@@ -419,7 +419,7 @@ pub async fn update_tray_icon(
             tray.set_icon_as_template(false)
                 .map_err(|e| e.to_string())?;
             tray.set_tooltip(Some(format!(
-                "{}\nUpdated: {}",
+                "{}\n更新时间：{}",
                 format_tooltip(service, percentage),
                 updated_at
             )))
@@ -454,7 +454,7 @@ mod tests {
     fn tooltip_marks_unavailable() {
         assert_eq!(
             format_tooltip(TrayService::Claude, None),
-            "Claude Code: unavailable"
+            "Claude Code：不可用"
         );
     }
 
@@ -462,7 +462,7 @@ mod tests {
     fn tooltip_clamps_usage() {
         assert_eq!(
             format_tooltip(TrayService::Codex, Some(130)),
-            "Codex: 100% used"
+            "Codex：已用 100%"
         );
     }
 

@@ -107,21 +107,21 @@ export default function ActionButtons({
           style={refreshButtonStyle}
           onClick={onRefresh}
           disabled={loading}
-          title="Refresh"
-          aria-label="Refresh current provider"
+          title="刷新"
+          aria-label="刷新当前服务"
         >
           <span className="btn-icon" style={refreshIconStyle}>{loading ? '...' : '↻'}</span>
-          <span className="btn-text">{loading ? 'Loading' : 'Refresh'}</span>
+          <span className="btn-text">{loading ? '加载中' : '刷新'}</span>
         </button>
 
         <button
           className="action-btn dashboard-btn"
           style={dashboardButtonStyle}
           onClick={onDashboard}
-          title="Open dashboard"
-          aria-label="Open provider dashboard"
+          title="打开控制台"
+          aria-label="打开服务控制台"
         >
-          <span className="btn-text">Dashboard</span>
+          <span className="btn-text">控制台</span>
           <span className="btn-icon dashboard-arrow">↗</span>
         </button>
 
@@ -135,8 +135,8 @@ export default function ActionButtons({
           className={`action-btn icon-action settings-btn ${settingsActive ? 'active' : ''}`}
           style={iconButtonStyle}
           onClick={onSettings}
-          title="Settings"
-          aria-label="Open settings"
+          title="设置"
+          aria-label="打开设置"
           aria-pressed={settingsActive}
         >
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
@@ -149,8 +149,8 @@ export default function ActionButtons({
           className="action-btn icon-action quit-btn"
           style={iconButtonStyle}
           onClick={onQuit}
-          title="Quit"
-          aria-label="Quit QuotaBar"
+          title="退出"
+          aria-label="退出 QuotaBar"
         >
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
             <path d="M18.36 6.64a9 9 0 1 1-12.72 0" />

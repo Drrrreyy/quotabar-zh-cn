@@ -1,8 +1,8 @@
 import { StrictMode, type ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi, type Mock } from 'vitest';
 
-const FATAL_MESSAGE = 'Quotabar encountered an unexpected interface error. Restart the app.';
-const SURFACE_FAILURE_MESSAGE = 'Failed to display fatal frontend error.';
+const FATAL_MESSAGE = 'QuotaBar 遇到意外的界面错误，请重新启动应用。';
+const SURFACE_FAILURE_MESSAGE = '无法显示前端致命错误。';
 const SURFACE_ID = 'quotabar-fatal-error';
 
 const entry = vi.hoisted(() => ({

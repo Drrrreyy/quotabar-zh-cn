@@ -24,7 +24,7 @@ const SESSION_WINDOW_MINUTES = 5 * 60;
 function formatClaudeResetTime(resetTime?: string): string {
   return formatResetTime(resetTime, {
     emptyLabel: 'N/A',
-    expiredLabel: 'Soon',
+    expiredLabel: '即将重置',
     showZeroHours: true,
   });
 }
@@ -54,7 +54,7 @@ export default function ClaudePanel({
   return (
     <>
       {loading && !quota && (
-        <div className="loading-state">Loading Claude quota...</div>
+        <div className="loading-state">正在加载 Claude 配额...</div>
       )}
 
       {error && (
@@ -68,33 +68,33 @@ export default function ClaudePanel({
         <div className="detail-stack">
           <ProviderDetailHeader
             service="claude"
-            status={quota.connected ? 'Connected' : 'Offline'}
+            status={quota.connected ? '已连接' : '离线'}
             plan="Claude Code"
             usedPercent={topWindow?.usedPercent ?? null}
           />
 
           <div className="section">
-            <div className="section-title">Current session</div>
+            <div className="section-title">当前会话</div>
             <div className="quota-group">
               {quota.session ? (
                 <QuotaCard
-                  label="5-hour window"
+                  label="5 小时窗口"
                   percentage={Math.round(quota.session.percentage)}
                   resetsIn={formatClaudeResetTime(quota.session.resetTime)}
                   pace={formatPaceText(quota.session.percentage, quota.session.resetTime, SESSION_WINDOW_MINUTES)}
                 />
               ) : (
-                <div className="no-data">No session data</div>
+                <div className="no-data">暂无会话数据</div>
               )}
             </div>
           </div>
 
           <div className="section">
-            <div className="section-title">Weekly limits</div>
+            <div className="section-title">每周限制</div>
             <div className="quota-group">
               {quota.weeklyTotal && (
                 <QuotaCard
-                  label="All models"
+                  label="全部模型"
                   percentage={Math.round(quota.weeklyTotal.percentage)}
                   resetsIn={formatClaudeResetTime(quota.weeklyTotal.resetTime)}
                 />
@@ -133,7 +133,7 @@ export default function ClaudePanel({
               )}
 
               {!hasWeeklyData(quota) && (
-                <div className="no-data">No weekly data</div>
+                <div className="no-data">暂无每周数据</div>
               )}
             </div>
           </div>
@@ -150,9 +150,9 @@ export default function ClaudePanel({
 
       {!error && !quota && !loading && (
         <div className="empty-state">
-          <p>Unable to load quota data</p>
+          <p>无法加载配额数据</p>
           <button onClick={onRetry} className="retry-btn">
-            Try Again
+            重试
           </button>
         </div>
       )}

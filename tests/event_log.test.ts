@@ -53,9 +53,9 @@ describe('event log', () => {
   });
 
   test('formats relative event times', () => {
-    expect(formatEventTime(new Date(NOW - 30000).toISOString(), NOW)).toBe('now');
-    expect(formatEventTime(new Date(NOW - 5 * 60000).toISOString(), NOW)).toBe('5m ago');
-    expect(formatEventTime(new Date(NOW - 3 * 3600000).toISOString(), NOW)).toBe('3h ago');
+    expect(formatEventTime(new Date(NOW - 30000).toISOString(), NOW)).toBe('刚刚');
+    expect(formatEventTime(new Date(NOW - 5 * 60000).toISOString(), NOW)).toBe('5 分钟前');
+    expect(formatEventTime(new Date(NOW - 3 * 3600000).toISOString(), NOW)).toBe('3 小时前');
     expect(formatEventTime('garbage', NOW)).toBe('');
   });
 });

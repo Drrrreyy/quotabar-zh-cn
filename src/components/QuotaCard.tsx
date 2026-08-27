@@ -31,7 +31,7 @@ export default function QuotaCard({ label, percentage, resetsIn, pace }: QuotaCa
       </div>
 
       <div className="quota-footer">
-        <span className="reset-text">Resets in {resetsIn}</span>
+        <span className="reset-text">将在 {resetsIn} 后重置</span>
         <span className="reset-at-text" />
       </div>
 
